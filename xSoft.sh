@@ -15,13 +15,14 @@
 # Refer to https://libgpiod.readthedocs.io/en/master/gpio_tools.html#examples
 
 # Check if enough command line arguments were provided
-if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 <gpio_chip> <button_pin>" >&2
+if [ "$#" -ne 3 ]; then
+    echo "Usage: $0 <gpio_chip> <button_pin> <sec>" >&2
     exit 1
 fi
 
 GPIOCHIP=$1
 BUTTON=$2
+SEC=$3
 
 # Checks if the passed parameter is an integer
 
@@ -34,7 +35,15 @@ if ! [[ $BUTTON =~ $re ]] ; then
    echo "error: button_pin is not a number" >&2; exit 1
 fi
 
-echo "Requesting safe shutdown..."
+if ! [[ $SEC =~ $re ]] ; then
+   echo "error: sec is not a number" >&2; exit 1
+fi
+
+if [[ $SEC < 7 ]] ; then
+  echo "Requesting safe shutdown/reboot..."
+else
+  echo "Requesting hard shutdown..."
+fi
 
 # Drive the pin high for 2 seconds, then drive it low and exit.
-gpioset -c "$GPIOCHIP" -t 2s,0 "$BUTTON=1"
+gpioset -c "$GPIOCHIP" -t "${SEC}"s,0 "$BUTTON=1"
